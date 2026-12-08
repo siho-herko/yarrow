@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yarrow-ai"
-version = "0.2.0rc1"
+version = "0.2.0"
 description = "Open-source components of the Hexis programme: the arithmetic of a fixed 64-state structure for language-model agents, its router schema, a sealing tool and tool-layer escalation invariants."
 readme = "README.md"
 requires-python = ">=3.9"

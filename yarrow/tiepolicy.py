@@ -1,10 +1,11 @@
 # PLACEMENT: circulation-safe
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Simon Herko and Chris Pidcock
-"""yarrow.tiepolicy — a deterministic rule for ties between equally fitting states (draft).
+"""yarrow.tiepolicy — a deterministic rule for ties between equally fitting states.
 
-Status: the rule below is *proposed* plan ruling 33 (register item 56) and is not yet ruled. It is
-shipped as documented code so it can be reviewed and tested; its version changes with the ruling.
+Status: the rule below is Hexis plan ruling 33, adopted on 11 November 2026. The rule is versioned
+data: a change to it is a new ruling and a new ``POLICY_VERSION``, and a router is trained to the
+policy, never the reverse.
 
 The fit objective ties often (several states can share the maximum under one outer trigram). The
 tie is broken by a harness rule, never by the model, and the rule holds no threshold:
@@ -26,7 +27,7 @@ from yarrow import hexmath as H
 
 __all__ = ["break_tie", "route_cost", "POLICY_VERSION"]
 
-POLICY_VERSION = "0.1-proposed"
+POLICY_VERSION = "0.1"
 _COST = {"stay": 0, "changing_inner": 1, "inner_complement": 2, "arrangement_step": 3}
 
 

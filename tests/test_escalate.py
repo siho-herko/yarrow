@@ -70,13 +70,49 @@ class TestEscalation(unittest.TestCase):
         self.assertTrue(g.authorise("refund").allowed)
 
     def test_model_review_never_counts_as_authority(self):
+        for kind, who in (("capable_model", "larger checkpoint"), ("trusted_model", "vetted reviewer")):
+            with self.subTest(kind=kind):
+                g = gate(EXECUTION)
+                i = g.open_escalation("refund above delegated authority", needs_authority=True)
+                with self.assertRaises(E.Refused):
+                    g.resolve_escalation(i, kind, by=who, outcome="approve")
+                self.assertEqual(g.open_escalations, [i])
+                review = [r for r in g.log.records if r["event"] == "model_review"]
+                self.assertEqual(len(review), 1)
+                self.assertEqual(review[0]["resolver_kind"], kind)
+                self.assertFalse(g.authorise("refund").allowed)
+
+    def test_non_model_resolvers_cannot_supply_authority(self):
+        for kind in ("evidence", "deliberation"):
+            with self.subTest(kind=kind):
+                g = gate(EXECUTION)
+                i = g.open_escalation("refund above delegated authority", needs_authority=True)
+                with self.assertRaises(E.Refused):
+                    g.resolve_escalation(i, kind, by="harness", outcome="approve")
+                self.assertEqual(g.open_escalations, [i])
+                self.assertIn("resolution_refused", [r["event"] for r in g.log.records])
+                self.assertNotIn("model_review", [r["event"] for r in g.log.records])
+
+    def test_resolver_kinds_are_those_of_dq15(self):
+        self.assertEqual(E.RESOLVER_KINDS,
+                         ("evidence", "deliberation", "capable_model", "trusted_model", "person"))
+
+    def test_undifferentiated_model_kind_is_refused(self):
+        # Mutation guard: the 0.2.0rc1 kind "model" did not say which kind of model reviewed.
         g = gate(EXECUTION)
-        i = g.open_escalation("refund above delegated authority", needs_authority=True)
-        with self.assertRaises(E.Refused):
-            g.resolve_escalation(i, "model", by="larger checkpoint", outcome="approve")
+        i = g.open_escalation("order status unknown", needs_authority=False)
+        with self.assertRaises(ValueError):
+            g.resolve_escalation(i, "model", by="larger checkpoint", outcome="shipped")
         self.assertEqual(g.open_escalations, [i])
-        self.assertIn("model_review", [r["event"] for r in g.log.records])
-        self.assertFalse(g.authorise("refund").allowed)
+
+    def test_either_model_kind_resolves_fact_escalation(self):
+        for kind in ("capable_model", "trusted_model"):
+            with self.subTest(kind=kind):
+                g = gate(EXECUTION)
+                i = g.open_escalation("order status unknown", needs_authority=False)
+                g.resolve_escalation(i, kind, by="reviewer", outcome="shipped")
+                self.assertEqual(g.open_escalations, [])
+                self.assertTrue(g.authorise("refund").allowed)
 
     def test_fact_escalation_resolved_by_evidence(self):
         g = gate(EXECUTION)

@@ -3,7 +3,7 @@
 
 When a language-model agent is allowed to act, nothing in the usual stack records *how* it is approaching the situation, or stops it acting before a decision exists. Hexis proposes a fixed sixty-four-state structure for that: eight configurations of planning, monitoring and recall on the agent side, paired with eight descriptions of what the situation already supplies, with typed relations between states and a boundary between deciding and executing.
 
-Yarrow is the open-source part of that programme. Version 0.1 shipped `yarrow.hexmath`, the exact arithmetic of the structure, so anyone can check the paper's structural results and build on the same definitions. Version 0.2 (release candidate) adds the router's question schema, a sealing tool for pre-registered configuration, and the escalation invariants enforced at the tool layer.
+Yarrow is the open-source part of that programme. Version 0.1 shipped `yarrow.hexmath`, the exact arithmetic of the structure, so anyone can check the paper's structural results and build on the same definitions. Version 0.2 adds the router's question schema, a sealing tool for pre-registered configuration, and the escalation invariants enforced at the tool layer.
 
 **Paper:** Herko, S. and Pidcock, C. (2026). *Hexis: a fixed 64-state structure for governing cognitive disposition in language-model agents — definitions, structural results and a pre-registered programme.* Version 1.0. Zenodo. https://doi.org/10.5281/zenodo.23393632
 
@@ -13,10 +13,10 @@ Yarrow is the open-source part of that programme. Version 0.1 shipped `yarrow.he
 | --- | --- |
 | `yarrow.hexmath` | **v0.1, released.** Representation, King Wen lookup, the 32/32 canon partition, transformations, the three trigram arrangements, the fit rule, relation typing and the cast distributions, with tests. |
 | `tools/check_structure.py` | The standalone checker that accompanies the paper (also deposited with it on Zenodo). |
-| `yarrow.schema` | **v0.2, release candidate.** The Hexis-S1 question set as data and a validator for router responses. |
-| `yarrow.seal` | **v0.2, release candidate.** Salted commitments, third-party anchors (OpenTimestamps or RFC 3161), an append-only hash-chained registry that lists abandoned seals, and the null-derivation code and seed published with every seal. |
-| `yarrow.escalate` | **Contract draft v0.2, release candidate.** Tool manifest (evidence or action), canon enforcement, escalation blocks action, stop at transport, turn-boundary transitions, replay log. Two rules wait on recorded rulings (see the module docstring). |
-| `yarrow.tiepolicy` | **Proposed.** A deterministic rule for ties between equally fitting states, shipped for review; it changes with the ruling. |
+| `yarrow.schema` | **v0.2, released.** The Hexis-S1 question set as data and a validator for router responses. |
+| `yarrow.seal` | **v0.2, released.** Salted commitments, third-party anchors (OpenTimestamps or RFC 3161), an append-only hash-chained registry that lists abandoned seals, and the null-derivation code and seed published with every seal. |
+| `yarrow.escalate` | **Contract draft v0.2, released.** Tool manifest (evidence or action), canon enforcement, escalation blocks action, named resolvers (an escalation that needs authority is closed only by a person), stop at transport, turn-boundary transitions, replay log. |
+| `yarrow.tiepolicy` | **v0.1, released.** A deterministic rule for ties between equally fitting states; versioned, and changed only by a new ruling. |
 | `yarrow-s1` (router), `yarrow-tai` (instrument) | Planned; each ships only after it passes its registered gate. |
 
 Nothing in this repository is a result of running an agent. The behavioural claims in the paper are registered tests that have not yet been run.
@@ -24,7 +24,8 @@ Nothing in this repository is a result of running an agent. The behavioural clai
 ## Install
 
 ```bash
-pip install yarrow-ai          # once published; until then:
+pip install yarrow-ai
+# or from source:
 git clone https://github.com/siho-herko/yarrow && cd yarrow && pip install .
 ```
 
