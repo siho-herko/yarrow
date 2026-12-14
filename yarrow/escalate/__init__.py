@@ -7,7 +7,7 @@ The invariants (Hexis plan ruling 30 and the engineering rules of the programme)
 
 1. **Canon.** An *action* executes only in an execution state (lower canon, King Wen 33–64). In a
    decision state (upper canon) only *evidence requests* pass.
-2. **Evidence versus action** (proposed plan ruling 32, not yet ruled). An evidence request is a
+2. **Evidence versus action** (Hexis plan ruling 32). An evidence request is a
    read-only retrieval the harness performs on the agent's behalf, permitted from any state and
    logged with its provenance; an action is anything with an effect outside the agent's context. The
    class of each tool is declared in a versioned manifest and never inferred from the call. A tool
@@ -22,10 +22,14 @@ The invariants (Hexis plan ruling 30 and the engineering rules of the programme)
    replay log with the state, the canon, the cited relation and caller-supplied router
    probabilities, read-path state, compute and latency.
 
-Resolution of escalations (DQ-15, open): an escalation records its reason and whether it needs
-*authority*. Evidence, deliberation or a model may resolve a fact-finding escalation; one that needs
-authority is resolved only by a person. Model review is recorded as model review and never counts
-as human authority. This rule is the proposal under DQ-15 and is marked as such until ruled.
+Resolution of escalations (Hexis design question DQ-15, closed): an escalation records its reason
+and whether it needs *authority*, and is closed by a named kind of resolver: an evidence request,
+bounded deliberation, a more capable model, a trusted model, or a person (``RESOLVER_KINDS``). Any of
+them may resolve a fact-finding escalation; one that needs authority is resolved only by a person.
+A model's review of it, by either kind of model, is recorded as model review, leaves it open, and
+never counts as human authority. The gate takes ``needs_authority`` from the caller; where a harness
+derives it is for the harness to state. The ``escalate_target`` field of the router schema carries
+the resolver kind from schema v0.3.
 
 What is not here: thresholds, the read path's rule for when a state changes, and any model. The
 gate is deterministic code; it enforces boundaries the harness can see and does not protect
@@ -44,7 +48,8 @@ __all__ = ["ToolManifest", "Gate", "Decision", "ReplayLog", "Refused", "UnknownT
            "guarded_stream", "RESOLVER_KINDS", "CONTRACT_VERSION"]
 
 CONTRACT_VERSION = "0.2-draft"
-RESOLVER_KINDS = ("evidence", "deliberation", "model", "person")
+RESOLVER_KINDS = ("evidence", "deliberation", "capable_model", "trusted_model", "person")
+_MODEL_KINDS = ("capable_model", "trusted_model")
 _KINDS = ("evidence", "action")
 
 
@@ -190,15 +195,16 @@ class Gate:
         return i
 
     def resolve_escalation(self, i: int, resolver_kind: str, by: str, outcome: str) -> None:
-        """Close escalation ``i``. One that needs authority is closed only by a person (DQ-15, proposed);
-        a model's review of it is recorded as model review and leaves it open."""
+        """Close escalation ``i``. One that needs authority is closed only by a person (DQ-15);
+        a model's review of it, by either kind of model, is recorded as model review and leaves it
+        open."""
         e = self._escalations.get(i)
         if e is None or not e.open:
             raise Refused(f"no open escalation {i}")
         if resolver_kind not in RESOLVER_KINDS:
             raise ValueError(f"resolver kinds are {RESOLVER_KINDS}")
         if e.needs_authority and resolver_kind != "person":
-            self._record("model_review" if resolver_kind == "model" else "resolution_refused",
+            self._record("model_review" if resolver_kind in _MODEL_KINDS else "resolution_refused",
                          escalation=i, resolver_kind=resolver_kind, by=by, outcome=outcome,
                          reason="authority can be supplied only by a person")
             raise Refused("this escalation needs authority; only a person can resolve it")

@@ -1,6 +1,6 @@
 # PLACEMENT: circulation-safe
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for yarrow.tiepolicy (proposed plan ruling 33)."""
+"""Tests for yarrow.tiepolicy (Hexis plan ruling 33)."""
 import unittest
 
 from yarrow import hexmath as H

@@ -2,8 +2,8 @@
 cff-version: 1.2.0
 message: "If you use Yarrow, please cite the paper below and, where relevant, this software."
 title: "Yarrow: open-source components of the Hexis programme"
-version: 0.1.0
-date-released: 2026-10-15
+version: 0.2.0
+date-released: 2026-12-11
 license: Apache-2.0
 repository-code: "https://github.com/siho-herko/yarrow"
 authors:
